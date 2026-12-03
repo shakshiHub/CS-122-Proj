@@ -1,6 +1,12 @@
 venv/
 __pycache__/
 *.pyc
-marketplace.db
 .DS_Store
+
+# local data and uploaded photos
+marketplace.db
+static/uploads/
+
+# private settings
 .env
+email_settings.py

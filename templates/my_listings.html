@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}My Listings | Spartan Marketplace{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+  <h1>My Listings</h1>
+  <a href="/sell" class="btn btn-gold">+ Sell an Item</a>
+</div>
+
+{% if listings %}
+  <div class="my-list">
+    {% for item in listings %}
+      <div class="my-item {% if not item.is_available %}is-sold{% endif %}">
+
+        <a href="/listing/{{ item.id }}" class="my-thumb">
+          {% if item.photo %}
+            <img src="{{ url_for('static', filename='uploads/' ~ item.photo) }}" alt="{{ item.title }}">
+          {% else %}
+            <div class="no-photo">No photo</div>
+          {% endif %}
+        </a>
+
+        <div class="my-info">
+          <a href="/listing/{{ item.id }}" class="my-title">{{ item.title }}</a>
+          <p class="price">${{ "%.2f"|format(item.price) }}</p>
+          <p class="meta">{{ item.category }}{% if item.condition %} · {{ item.condition }}{% endif %} · Posted {{ item.created_at[:10] }}</p>
+          {% if item.is_available %}
+            <span class="badge badge-available">Available</span>
+          {% else %}
+            <span class="badge badge-sold">Sold</span>
+          {% endif %}
+        </div>
+
+        <div class="my-actions">
+          <a href="/listing/{{ item.id }}/edit" class="btn btn-outline">Edit</a>
+
+          <form method="post" action="/listing/{{ item.id }}/toggle">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if item.is_available %}
+              <button type="submit" class="btn btn-blue">Mark as sold</button>
+            {% else %}
+              <button type="submit" class="btn btn-blue">Mark as available</button>
+            {% endif %}
+          </form>
+
+          <form method="post" action="/listing/{{ item.id }}/delete"
+                onsubmit="return confirm('Delete this listing? This can\'t be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </form>
+        </div>
+
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <h3>You haven't listed anything yet</h3>
+    <p>Got something to sell? It only takes a minute.</p>
+    <a href="/sell" class="btn btn-gold">Sell an Item</a>
+  </div>
+{% endif %}
+
+{% endblock %}

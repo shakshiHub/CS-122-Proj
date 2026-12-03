@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.title }} | Spartan Marketplace{% endblock %}
+
+{% block content %}
+
+<a href="/" class="back-link">&larr; Back to Browse</a>
+
+{% if current_user and current_user.id == listing.user_id %}
+  <div class="owner-bar">
+    This is your listing. <a href="/listing/{{ listing.id }}/edit">Edit it</a> or manage it in <a href="/my-listings">My Listings</a>.
+  </div>
+{% endif %}
+
+<div class="detail">
+
+  <!-- photo -->
+  <div class="detail-photo">
+    {% if listing.photo %}
+      <img src="{{ url_for('static', filename='uploads/' ~ listing.photo) }}" alt="{{ listing.title }}">
+    {% else %}
+      <div class="no-photo">No photo</div>
+    {% endif %}
+  </div>
+
+  <!-- info -->
+  <div class="detail-info">
+    {% if not listing.is_available %}
+      <p class="sold-banner">This item has been sold.</p>
+    {% endif %}
+
+    <h1>{{ listing.title }}</h1>
+    <p class="detail-price">${{ "%.2f"|format(listing.price) }}</p>
+
+    <p class="meta">
+      {{ listing.category }}{% if listing.condition %} · {{ listing.condition }}{% endif %}
+      · Posted {{ listing.created_at[:10] }}
+    </p>
+
+    {% if listing.description %}
+      <h2>Description</h2>
+      <p class="description">{{ listing.description }}</p>
+    {% endif %}
+
+    {% if listing.is_available %}
+      <div class="contact-box">
+        <h2>Contact the seller</h2>
+        <p class="seller-name">{{ listing.first_name }} {{ listing.last_name }}</p>
+        <p class="contact-info">{{ listing.contact_info }}</p>
+        <p class="contact-note">
+          Reach out to arrange payment and pickup. Meet in a public place on campus.
+        </p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}

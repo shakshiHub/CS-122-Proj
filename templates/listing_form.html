@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Edit Listing" if editing else "Sell an Item" }} | Spartan Marketplace{% endblock %}
+
+{% block content %}
+
+<div class="form-card form-wide">
+  {% if editing %}
+    <a href="/my-listings" class="back-link">&larr; Back to My Listings</a>
+    <h1>Edit listing</h1>
+    <p class="form-intro">Update your item's details below.</p>
+  {% else %}
+    <h1>Sell an item</h1>
+    <p class="form-intro">Buyers will contact you directly to arrange payment and pickup.</p>
+  {% endif %}
+
+  {% if errors %}
+    <div class="form-errors">
+      {% for e in errors %}
+        <p>{{ e }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- enctype is required for file uploads -->
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="title">Title</label>
+    <input type="text" id="title" name="title" maxlength="80" required
+           placeholder="e.g. Calculus Textbook" value="{{ form.get('title', '') }}">
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="4"
+              placeholder="Edition, size, any wear or damage...">{{ form.get('description', '') }}</textarea>
+
+    <div class="name-row">
+      <div>
+        <label for="price">Price ($)</label>
+        <input type="number" id="price" name="price" min="0" step="5" required
+               placeholder="0.00" value="{{ form.get('price', '') }}">
+      </div>
+      <div>
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="">Choose one</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {% if form.get('category') == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <label for="condition">Condition</label>
+    <select id="condition" name="condition" required>
+      <option value="">Choose one</option>
+      {% for c in conditions %}
+        <option value="{{ c }}" {% if form.get('condition') == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="photo">Photo</label>
+    {% if photo %}
+      <img src="{{ url_for('static', filename='uploads/' ~ photo) }}" alt="Current photo" class="current-photo">
+      <p class="hint">Choose a new file to replace this photo, or leave it empty to keep it.</p>
+    {% endif %}
+    <input type="file" id="photo" name="photo" accept="image/*">
+    <p class="hint">Optional. JPG, PNG, GIF, or WEBP, up to 5 MB.</p>
+
+    <label for="contact_info">Contact info</label>
+    <input type="text" id="contact_info" name="contact_info" required
+           placeholder="Email or phone number" value="{{ form.get('contact_info', '') }}">
+    <p class="hint">Shown publicly on your listing so buyers can reach you.</p>
+
+    <button type="submit" class="btn btn-gold full-width">{{ "Save changes" if editing else "Publish listing" }}</button>
+  </form>
+</div>
+
+<script>
+  document.querySelector(".form-card button[type='submit']").addEventListener("click", () => {
+    document.getElementById("price").step = "any";
+  });
+</script>
+
+{% endblock %}

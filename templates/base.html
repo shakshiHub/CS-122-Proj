@@ -15,30 +15,39 @@
       <nav class="main-nav">
         <a href="/">Browse</a>
         <a href="/sell">Sell an Item</a>
+        {% if current_user %}
+          <a href="/my-listings">My Listings</a>
+        {% endif %}
       </nav>
 
       <nav class="account-nav">
-        {% if g.user %}
-          <span class="account-email">{{ g.user.email }}</span>
-
-          <form method="post" action="{{ url_for('logout') }}">
+        {% if current_user %}
+          <span class="hello">Hi, {{ current_user.first_name }}</span>
+          <form method="post" action="/logout" class="logout-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="btn btn-gold">Log Out</button>
+            <button type="submit">Log Out</button>
           </form>
         {% else %}
-          <a href="{{ url_for('login') }}">Log In</a>
-          <a href="{{ url_for('signup') }}" class="btn btn-gold">Sign Up</a>
+          <a href="/login">Log In</a>
+          <a href="/signup" class="btn btn-gold">Sign Up</a>
         {% endif %}
       </nav>
     </div>
   </header>
 
   <main class="container">
-    {% if g.user and not g.user.is_verified %}
-      <p class="verification-notice">
-        Your account is awaiting email verification.
-      </p>
+    <!-- reminder for logged-in users who haven't verified yet -->
+    {% if current_user and not current_user.is_verified and request.path != '/verify' %}
+      <div class="verify-reminder">
+        Please <a href="/verify">verify your SJSU email</a> before selling.
+      </div>
     {% endif %}
+
+    <!-- one-time messages, e.g. "Your account was created" -->
+    {% for message in get_flashed_messages() %}
+      <div class="flash">{{ message }}</div>
+    {% endfor %}
+
     {% block content %}{% endblock %}
   </main>
 
