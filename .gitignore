@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 .DS_Store
 
+marketplace_backup.db
 # local data and uploaded photos
 marketplace.db
 static/uploads/
